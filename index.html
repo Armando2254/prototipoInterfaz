@@ -493,7 +493,24 @@
                 titulo: 'Tabla de horarios',
                 url: 'https://placehold.co/900x480/1e293b/f8fafc?text=Captura%3A+Horarios+de+Atenci%C3%B3n',
                 caption: 'Puedes copiar el mismo horario a varios días con un solo clic.',
-                hotspots: []
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '38%',
+                    left: '30%',
+                    campo: 'Botón "Copiar a todos"',
+                    nota: 'Replica el horario de apertura y cierre del lunes en el resto de los días hábiles.',
+                    tipo: 'info'
+                  },
+                  {
+                    numero: 2,
+                    top: '62%',
+                    left: '68%',
+                    campo: 'Cierre temporal',
+                    nota: 'Activa esta opción para pausar pedidos en días festivos sin borrar tu horario habitual.',
+                    tipo: 'alerta'
+                  }
+                ]
               }
             ]
           },
@@ -511,7 +528,24 @@
                 titulo: 'Mapa de cobertura',
                 url: 'https://placehold.co/900x480/0f172a/e2e8f0?text=Captura%3A+Zonas+de+Entrega',
                 caption: 'Dibuja un polígono alrededor de las colonias donde realizas entregas.',
-                hotspots: []
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '45%',
+                    left: '48%',
+                    campo: 'Radio de cobertura',
+                    nota: 'Los clientes fuera del polígono solo verán la opción de recoger en sucursal.',
+                    tipo: 'alerta'
+                  },
+                  {
+                    numero: 2,
+                    top: '70%',
+                    left: '26%',
+                    campo: 'Pedido mínimo',
+                    nota: 'Define el monto mínimo de compra requerido para habilitar el envío en esa zona.',
+                    tipo: 'info'
+                  }
+                ]
               }
             ]
           }
@@ -536,7 +570,24 @@
                 titulo: 'Tablero en tiempo real',
                 url: 'https://placehold.co/900x480/1e293b/f8fafc?text=Captura%3A+Monitor+de+%C3%93rdenes',
                 caption: 'Los pedidos nuevos emiten una alerta sonora hasta que son aceptados.',
-                hotspots: []
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '42%',
+                    left: '38%',
+                    campo: 'Contador de espera',
+                    nota: 'Cambia a color rojo cuando un pedido lleva más de 10 minutos sin ser atendido.',
+                    tipo: 'alerta'
+                  },
+                  {
+                    numero: 2,
+                    top: '60%',
+                    left: '72%',
+                    campo: 'Filtro de tipo de orden',
+                    nota: 'Permite separar rápidamente pedidos para domicilio, para llevar o consumo en mesa.',
+                    tipo: 'info'
+                  }
+                ]
               }
             ]
           },
@@ -554,7 +605,16 @@
                 titulo: 'Flujo de estados',
                 url: 'https://placehold.co/900x480/334155/f1f5f9?text=Captura%3A+Estados+del+Pedido',
                 caption: 'Cada cambio notifica automáticamente al cliente.',
-                hotspots: []
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '50%',
+                    left: '52%',
+                    campo: 'Botón "Avanzar etapa"',
+                    nota: 'Una vez marcado como completado, el pedido ya no puede regresar a preparación.',
+                    tipo: 'alerta'
+                  }
+                ]
               }
             ]
           },
@@ -572,7 +632,16 @@
                 titulo: 'Calendario de reservas',
                 url: 'https://placehold.co/900x480/0f172a/e2e8f0?text=Captura%3A+Calendario+de+Reservaciones',
                 caption: 'Filtra las reservaciones por fecha, turno o número de personas.',
-                hotspots: []
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '32%',
+                    left: '64%',
+                    campo: 'Estado de confirmación',
+                    nota: 'Envía un recordatorio automático por WhatsApp o correo al confirmar la reserva.',
+                    tipo: 'info'
+                  }
+                ]
               }
             ]
           },
@@ -590,7 +659,16 @@
                 titulo: 'Mapa de mesas',
                 url: 'https://placehold.co/900x480/1e293b/cbd5e1?text=Captura%3A+Asignaci%C3%B3n+de+Mesas',
                 caption: 'Las mesas ocupadas se muestran en rojo y las disponibles en verde.',
-                hotspots: []
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '48%',
+                    left: '35%',
+                    campo: 'Capacidad de mesa',
+                    nota: 'Verifica que la mesa seleccionada soporte el número de comensales de la reserva.',
+                    tipo: 'info'
+                  }
+                ]
               }
             ]
           }
@@ -615,7 +693,24 @@
                 titulo: 'Datos del perfil',
                 url: 'https://placehold.co/900x480/334155/f8fafc?text=Captura%3A+Perfil+del+Restaurante',
                 caption: 'Esta información aparecerá en la cabecera de tu menú digital.',
-                hotspots: []
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '36%',
+                    left: '30%',
+                    campo: 'Nombre comercial',
+                    nota: 'Este es el nombre que se reflejará automáticamente en todos tus menús y recibos.',
+                    tipo: 'info'
+                  },
+                  {
+                    numero: 2,
+                    top: '64%',
+                    left: '58%',
+                    campo: 'Moneda principal',
+                    nota: 'Cambiar la moneda no convierte automáticamente los precios existentes de tus platillos.',
+                    tipo: 'alerta'
+                  }
+                ]
               }
             ]
           },
@@ -633,7 +728,16 @@
                 titulo: 'Identidad visual',
                 url: 'https://placehold.co/900x480/0f172a/f8fafc?text=Captura%3A+Logotipo+y+Colores',
                 caption: 'Usa un logotipo con fondo transparente en formato PNG.',
-                hotspots: []
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '44%',
+                    left: '28%',
+                    campo: 'Color de acento',
+                    nota: 'Asegúrate de elegir un color con buen contraste para que los botones sean legibles.',
+                    tipo: 'info'
+                  }
+                ]
               }
             ]
           }
@@ -658,7 +762,16 @@
                 titulo: 'Editor de promociones',
                 url: 'https://placehold.co/900x480/1e293b/f8fafc?text=Captura%3A+Promociones+por+Evento',
                 caption: 'Define la fecha de inicio y fin de cada promoción.',
-                hotspots: []
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '50%',
+                    left: '40%',
+                    campo: 'Fecha de expiración',
+                    nota: 'El banner se oculta automáticamente en tu sitio al terminar la fecha configurada.',
+                    tipo: 'info'
+                  }
+                ]
               }
             ]
           },
@@ -676,7 +789,16 @@
                 titulo: 'Administrador de galería',
                 url: 'https://placehold.co/900x480/334155/f1f5f9?text=Captura%3A+Galer%C3%ADa+de+Im%C3%A1genes',
                 caption: 'Las imágenes se optimizan automáticamente para carga rápida.',
-                hotspots: []
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '42%',
+                    left: '60%',
+                    campo: 'Texto alternativo (ALT)',
+                    nota: 'Describe brevemente la foto para mejorar la accesibilidad y el posicionamiento en Google.',
+                    tipo: 'info'
+                  }
+                ]
               }
             ]
           },
@@ -694,7 +816,16 @@
                 titulo: 'Constructor de formulario',
                 url: 'https://placehold.co/900x480/0f172a/e2e8f0?text=Captura%3A+Formulario+Personalizable',
                 caption: 'Marca qué campos son obligatorios para enviar el mensaje.',
-                hotspots: []
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '55%',
+                    left: '34%',
+                    campo: 'Correo de destino',
+                    nota: 'Aquí llegarán todas las solicitudes y mensajes que envíen los visitantes.',
+                    tipo: 'alerta'
+                  }
+                ]
               }
             ]
           },
@@ -712,7 +843,16 @@
                 titulo: 'Vista previa de footer',
                 url: 'https://placehold.co/900x480/1e293b/cbd5e1?text=Captura%3A+Configuraci%C3%B3n+de+Footer',
                 caption: 'Los cambios se reflejan en el código para insertar.',
-                hotspots: []
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '65%',
+                    left: '50%',
+                    campo: 'Enlaces legales',
+                    nota: 'Incluye siempre tu aviso de privacidad y términos de servicio.',
+                    tipo: 'info'
+                  }
+                ]
               }
             ]
           },
@@ -730,7 +870,16 @@
                 titulo: 'Generador de código',
                 url: 'https://placehold.co/900x480/334155/f8fafc?text=Captura%3A+Copiar+C%C3%B3digo+HTML',
                 caption: 'Haz clic en "Copiar" y pégalo donde quieras mostrar el bloque.',
-                hotspots: []
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '46%',
+                    left: '72%',
+                    campo: 'Botón "Copiar código"',
+                    nota: 'Pega el fragmento exactamente dentro de la etiqueta <body> donde deseas mostrar el widget.',
+                    tipo: 'alerta'
+                  }
+                ]
               }
             ]
           }
@@ -1032,7 +1181,7 @@
                   <button
                     onclick="toggleHotspot(${idx})"
                     style="top: ${hs.top}; left: ${hs.left};"
-                    class="absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full font-bold text-xs flex items-center justify-center border-2 border-white shadow-lg transition transform hover:scale-110 ${hs.tipo === 'alerta' ? 'bg-orange-500 text-white hotspot-pulse' : 'bg-slate-900 text-white'}"
+                    class="absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full font-bold text-xs flex items-center justify-center border-2 border-white shadow-lg transition transform hover:scale-110 ${activeHotspotIndex === idx ? 'ring-4 ring-orange-300 scale-110' : ''} ${hs.tipo === 'alerta' ? 'bg-orange-500 text-white hotspot-pulse' : 'bg-slate-900 text-white'}"
                     title="${hs.campo}"
                   >
                     ${hs.numero}
