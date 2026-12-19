@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manual de Usuario Interactivo - Prototipo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Smooth scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Pulse animation for interactive hotspots */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(249, 115, 22, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
+    }
+    .hotspot-pulse {
+      animation: pulse-ring 2s infinite;
+    }
+  </style>
+</head>
+<body class="bg-[#fffbf5] text-slate-900 antialiased h-screen flex flex-col overflow-hidden">
+
+  <!-- TOP SPACER (Replaces navbar, keeps space for mobile button & edit mode button) -->
+  <header class="h-16 px-4 sm:px-6 flex items-center justify-between shrink-0 z-30 bg-[#fffbf5]">
+    <div class="flex items-center">
+      <!-- Mobile menu button -->
+      <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-orange-100" aria-label="Abrir menú">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+
+    <!-- Edit Mode Button positioned toward the right (between center and right panel) -->
+    <div class="flex items-center xl:mr-8">
+      <button id="editModeBtn" class="flex items-center gap-2 bg-[#0f172a] hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2 rounded-full shadow-md transition">
+        <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+        </svg>
+        <span>Modo edición</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN 3-COLUMN LAYOUT -->
+  <div class="flex flex-1 overflow-hidden relative">
+
+    <!-- 1. LEFT SIDEBAR (Search + Only main functions/modules) -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-white border-r border-t border-orange-100 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+      <div class="p-3.5 border-b border-orange-100 relative">
+        <div class="flex items-center justify-between mb-2.5 lg:hidden">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Buscar</span>
+          <button id="closeSidebarBtn" class="p-1 rounded-lg hover:bg-orange-50 text-slate-500">✕</button>
+        </div>
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input 
+            id="searchInput"
+            type="text" 
+            placeholder="Buscar función o campo..." 
+            class="w-full pl-9 pr-12 py-2 bg-orange-50/60 border border-orange-100 focus:bg-white focus:border-orange-400 focus:ring-2 focus:ring-orange-100 rounded-xl text-sm outline-none transition"
+          />
+          <kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400 bg-white border border-slate-200 px-1.5 py-0.5 rounded">Ctrl K</kbd>
+        </div>
+        <!-- Search Results Dropdown -->
+        <div id="searchResults" class="hidden absolute left-3 right-3 top-full mt-1 bg-white border border-orange-100 rounded-xl shadow-xl z-50 overflow-hidden max-h-72 overflow-y-auto"></div>
+      </div>
+
+      <div class="px-4 pt-3.5 pb-1">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Funciones</span>
+      </div>
+      <nav id="sidebarNav" class="flex-1 overflow-y-auto p-3 pt-1 space-y-2"></nav>
+    </aside>
+
+    <!-- Backdrop for mobile sidebar -->
+    <div id="sidebarBackdrop" class="hidden fixed inset-0 bg-slate-900/30 z-30 lg:hidden"></div>
+
+    <!-- 2. CENTER CONTENT AREA -->
+    <main id="mainScroll" class="flex-1 overflow-y-auto bg-[#fffbf5] scroll-smooth">
+      <div id="contentContainer" class="max-w-4xl mx-auto px-5 sm:px-8 py-6 pb-24">
+        <!-- Dynamic Content Rendered Here -->
+      </div>
+    </main>
+
+    <!-- 3. RIGHT STICKY TOC (Subfunctions of active module) -->
+    <aside class="hidden xl:block w-80 bg-white/90 border-l border-t border-orange-100 p-5 overflow-y-auto shrink-0">
+      <h4 id="rightSidebarTitle" class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4">Subfunciones</h4>
+      <ul id="tocList" class="space-y-2"></ul>
+    </aside>
+  </div>
+
+  <!-- SLIDE-OVER DRAWER (For inspecting linked subfunctions without losing current place) -->
+  <div id="drawerBackdrop" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-50 transition-opacity"></div>
+  <div id="quickDrawer" class="fixed inset-y-0 right-0 w-full max-w-lg bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-250 ease-in-out flex flex-col">
+    <div class="px-5 py-4 border-b border-orange-100 flex items-center justify-between bg-orange-50/50">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 text-[11px] font-semibold bg-orange-100 text-orange-700 rounded-full">Vista rápida</span>
+        <span id="drawerModuleBadge" class="text-xs text-slate-500"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="drawerGoFullBtn" class="text-xs font-semibold text-orange-600 hover:text-orange-700 px-2.5 py-1 rounded-lg hover:bg-orange-100/70 transition">
+          Abrir completo ↗
+        </button>
+        <button id="closeDrawerBtn" class="p-1.5 rounded-lg text-slate-500 hover:bg-orange-100/70 transition" aria-label="Cerrar panel">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="drawerBody" class="flex-1 overflow-y-auto p-6 space-y-5"></div>
+  </div>
+
+  <script>
+    /**
+     * DATA MODEL
+     * Represents modules and subfunctions with manual chronological ordering,
+     * dependencies (prerequisites & nextSteps), multiple media (images/videos),
+     * and field-level callouts/hotspots.
+     */
+    const manualData = [
+      {
+        id: 'mod_menu',
+        titulo: 'Módulo de Menú',
+        icono: '🍽️',
+        descripcion: 'Administra los menús digitales de tus restaurantes, sus platillos, categorías, precios especiales y publicación final hacia los clientes.',
+        subfunciones: [
+          {
+            id: 'sub_categorias',
+            ordenVisual: 1,
+            progreso: 100,
+            titulo: 'Gestión de categorías',
+            descripcion: 'Crea y ordena las categorías principales (Entradas, Platos Fuertes, Bebidas, Postres) para estructurar tu catálogo.',
+            prerequisitos: [],
+            siguientesPasos: ['sub_platillos'],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Listado de categorías',
+                url: 'https://placehold.co/900x480/1e293b/f8fafc?text=Captura%3A+Listado+de+Categor%C3%ADas',
+                caption: 'Organiza el orden en el que aparecerán las pestañas en el menú digital.',
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '35%',
+                    left: '25%',
+                    campo: 'Nombre de categoría',
+                    nota: 'Usa nombres cortos para que se visualicen bien en pantallas móviles.',
+                    tipo: 'info'
+                  }
+                ]
+              },
+              {
+                tipo: 'imagen',
+                titulo: 'Editar orden de visualización',
+                url: 'https://placehold.co/900x480/334155/f1f5f9?text=Captura%3A+Orden+de+Categor%C3%ADas',
+                caption: 'Arrastra las filas para reordenar las categorías.',
+                hotspots: []
+              }
+            ]
+          },
+          {
+            id: 'sub_platillos',
+            ordenVisual: 2,
+            progreso: 100,
+            titulo: 'Creación de platillos',
+            descripcion: 'Da de alta los platillos individuales con precio, descripción, categoría e imagen. Estos platillos serán necesarios para armar cualquier menú.',
+            prerequisitos: ['sub_categorias'],
+            siguientesPasos: ['sub_modificadores'],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Formulario de nuevo platillo',
+                url: 'https://placehold.co/900x480/1e293b/f8fafc?text=Captura%3A+Formulario+de+Creaci%C3%B3n+de+Platillo',
+                caption: 'Vista general del alta de un platillo desde el módulo Menú.',
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '28%',
+                    left: '30%',
+                    campo: 'Categoría',
+                    nota: 'Selecciona una categoría existente (ej. Entradas, Bebidas) para que el platillo se agrupe automáticamente.',
+                    tipo: 'info'
+                  },
+                  {
+                    numero: 2,
+                    top: '62%',
+                    left: '65%',
+                    campo: 'Precio base',
+                    nota: 'Ingresa el precio sin impuestos si tu restaurante calcula IVA al finalizar la orden.',
+                    tipo: 'alerta'
+                  }
+                ]
+              },
+              {
+                tipo: 'imagen',
+                titulo: 'Carga de fotografía',
+                url: 'https://placehold.co/900x480/0f172a/e2e8f0?text=Captura%3A+Subir+Imagen+del+Platillo',
+                caption: 'Se recomienda formato cuadrado (1:1) en JPG o PNG menor a 2 MB.',
+                hotspots: []
+              },
+              {
+                tipo: 'video',
+                titulo: 'Video: Alta rápida de varios platillos',
+                url: '',
+                duracion: '1:45 min',
+                caption: 'Demostración en video de cómo duplicar un platillo existente para ahorrar tiempo.'
+              }
+            ]
+          },
+          {
+            id: 'sub_modificadores',
+            ordenVisual: 3,
+            progreso: 80,
+            titulo: 'Extras y modificadores',
+            descripcion: 'Configura opciones adicionales como término de la carne, ingredientes extra, salsas o tamaños con costo adicional opcional.',
+            prerequisitos: ['sub_platillos'],
+            siguientesPasos: ['sub_combos'],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Grupos de modificadores',
+                url: 'https://placehold.co/900x480/1e1b4b/e0e7ff?text=Captura%3A+Grupos+de+Modificadores',
+                caption: 'Define si el cliente puede elegir una o varias opciones.',
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '45%',
+                    left: '50%',
+                    campo: 'Selección obligatoria',
+                    nota: 'Activa esta casilla si el cliente debe elegir una opción antes de agregar el platillo al carrito.',
+                    tipo: 'info'
+                  }
+                ]
+              },
+              {
+                tipo: 'imagen',
+                titulo: 'Asignación a platillos',
+                url: 'https://placehold.co/900x480/312e81/e0e7ff?text=Captura%3A+Asignar+Modificadores',
+                caption: 'Vincula un mismo grupo de extras a varios platillos a la vez.',
+                hotspots: []
+              }
+            ]
+          },
+          {
+            id: 'sub_combos',
+            ordenVisual: 4,
+            progreso: 60,
+            titulo: 'Armado de combos y paquetes',
+            descripcion: 'Agrupa varios platillos y bebidas bajo un solo precio promocional para aumentar el ticket promedio.',
+            prerequisitos: ['sub_platillos'],
+            siguientesPasos: ['sub_creacion_menu'],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Configuración de combo',
+                url: 'https://placehold.co/900x480/0f172a/f8fafc?text=Captura%3A+Creaci%C3%B3n+de+Combo',
+                caption: 'Selecciona los productos que integran el paquete.',
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '55%',
+                    left: '35%',
+                    campo: 'Precio del combo',
+                    nota: 'Este precio reemplaza la suma individual de los platillos incluidos.',
+                    tipo: 'alerta'
+                  }
+                ]
+              },
+              {
+                tipo: 'imagen',
+                titulo: 'Vista previa en menú',
+                url: 'https://placehold.co/900x480/1e293b/cbd5e1?text=Captura%3A+Vista+Previa+del+Combo',
+                caption: 'Así visualizarán los clientes el desglose del paquete.',
+                hotspots: []
+              }
+            ]
+          },
+          {
+            id: 'sub_creacion_menu',
+            ordenVisual: 5,
+            progreso: 90,
+            titulo: 'Creación de menú',
+            descripcion: 'Crea y configura un menú completo vinculando el restaurante correspondiente y agregando los platillos previamente registrados.',
+            prerequisitos: ['sub_platillos'],
+            siguientesPasos: ['sub_precios_especiales'],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Llenado de datos del menú',
+                url: 'https://placehold.co/900x480/0f172a/e2e8f0?text=Captura%3A+Formulario+Creaci%C3%B3n+de+Men%C3%BA+%28Campo+Nombre%29',
+                caption: 'Haz clic en los pines numerados sobre la imagen para ver la nota debajo.',
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '30%',
+                    left: '28%',
+                    campo: 'Nombre',
+                    nota: '¡Importante! En este campo NO va el nombre del menú (ej. "Desayunos"), sino el NOMBRE DEL RESTAURANTE.',
+                    tipo: 'alerta'
+                  },
+                  {
+                    numero: 2,
+                    top: '58%',
+                    left: '62%',
+                    campo: 'Sección de Platillos',
+                    nota: 'Aquí puedes seleccionar platillos ya creados o crearlos en el momento usando la subfunción "Creación de platillos".',
+                    tipo: 'relacion',
+                    relacionId: 'sub_platillos'
+                  }
+                ]
+              },
+              {
+                tipo: 'imagen',
+                titulo: 'Selección y orden de platillos',
+                url: 'https://placehold.co/900x480/312e81/e0e7ff?text=Captura%3A+Vinculaci%C3%B3n+de+Platillos+al+Men%C3%BA',
+                caption: 'Arrastra los platillos para definir en qué orden aparecerán en el menú final.',
+                hotspots: []
+              },
+              {
+                tipo: 'video',
+                titulo: 'Video tutorial: Flujo completo de creación',
+                url: '',
+                duracion: '2:30 min',
+                caption: 'Recorrido desde el llenado de datos del restaurante hasta guardar el borrador del menú.'
+              }
+            ]
+          },
+          {
+            id: 'sub_precios_especiales',
+            ordenVisual: 6,
+            progreso: 40,
+            titulo: 'Precios por sucursal',
+            descripcion: 'Ajusta el precio de platillos específicos para una sucursal determinada sin modificar el menú maestro.',
+            prerequisitos: ['sub_creacion_menu'],
+            siguientesPasos: ['sub_publicar_menu'],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Matriz de precios',
+                url: 'https://placehold.co/900x480/1e293b/f1f5f9?text=Captura%3A+Precios+por+Sucursal',
+                caption: 'Modifica únicamente las celdas que necesiten un precio distinto.',
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '40%',
+                    left: '70%',
+                    campo: 'Restaurar precio base',
+                    nota: 'Borra el valor personalizado para que vuelva a tomar el precio general del platillo.',
+                    tipo: 'info'
+                  }
+                ]
+              },
+              {
+                tipo: 'imagen',
+                titulo: 'Confirmación de cambios',
+                url: 'https://placehold.co/900x480/0f172a/cbd5e1?text=Captura%3A+Guardar+Precios+Especiales',
+                caption: 'Los cambios se reflejan en cuanto guardas la tabla.',
+                hotspots: []
+              }
+            ]
+          },
+          {
+            id: 'sub_publicar_menu',
+            ordenVisual: 7,
+            progreso: 100,
+            titulo: 'Publicación y horarios',
+            descripcion: 'Define los días y horarios en los que tu menú estará visible para los clientes y actívalo en línea.',
+            prerequisitos: ['sub_creacion_menu'],
+            siguientesPasos: ['sub_qr_menu'],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Panel de horarios y estado',
+                url: 'https://placehold.co/900x480/064e3b/d1fae5?text=Captura%3A+Publicaci%C3%B3n+y+Horarios+del+Men%C3%BA',
+                caption: 'Activa el interruptor "Publicado" cuando hayas terminado de revisar todos los precios.',
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '50%',
+                    left: '40%',
+                    campo: 'Zona horaria',
+                    nota: 'Los horarios se basan en la zona horaria configurada en el perfil del restaurante.',
+                    tipo: 'info'
+                  }
+                ]
+              },
+              {
+                tipo: 'imagen',
+                titulo: 'Configuración de días activos',
+                url: 'https://placehold.co/900x480/065f46/ecfdf5?text=Captura%3A+D%C3%ADas+Activos+del+Men%C3%BA',
+                caption: 'Ideal para menús de desayuno, comida o fines de semana.',
+                hotspots: []
+              }
+            ]
+          },
+          {
+            id: 'sub_qr_menu',
+            ordenVisual: 8,
+            progreso: 50,
+            titulo: 'Generación de código QR',
+            descripcion: 'Descarga el código QR y el enlace directo de tu menú publicado para imprimirlo en mesas o compartirlo en redes sociales.',
+            prerequisitos: ['sub_publicar_menu'],
+            siguientesPasos: [],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Descarga de QR',
+                url: 'https://placehold.co/900x480/1e293b/f8fafc?text=Captura%3A+Generaci%C3%B3n+de+C%C3%B3digo+QR',
+                caption: 'Elige entre formato PNG para web o SVG para impresión en alta calidad.',
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '60%',
+                    left: '32%',
+                    campo: 'Formato SVG',
+                    nota: 'Usa SVG si vas a mandar el código a imprenta para que no pierda nitidez.',
+                    tipo: 'info'
+                  }
+                ]
+              },
+              {
+                tipo: 'imagen',
+                titulo: 'Personalización de diseño',
+                url: 'https://placehold.co/900x480/334155/e2e8f0?text=Captura%3A+Personalizar+QR+con+Logo',
+                caption: 'Puedes incluir el logotipo del restaurante en el centro del código.',
+                hotspots: []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'mod_sucursales',
+        titulo: 'Módulo de Sucursales',
+        descripcion: 'Gestiona las ubicaciones físicas, datos de contacto, horarios generales de atención y mesas de cada sucursal.',
+        subfunciones: [
+          {
+            id: 'sub_alta_sucursal',
+            ordenVisual: 1,
+            progreso: 100,
+            titulo: 'Registro de sucursal',
+            descripcion: 'Agrega una nueva dirección y asigna un responsable para controlar sus menús y pedidos.',
+            prerequisitos: [],
+            siguientesPasos: ['sub_horarios_sucursal'],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Datos generales de sucursal',
+                url: 'https://placehold.co/900x480/334155/f1f5f9?text=Captura%3A+Registro+de+Sucursal',
+                caption: 'Asegúrate de verificar el pin de ubicación en el mapa antes de guardar.',
+                hotspots: [
+                  {
+                    numero: 1,
+                    top: '48%',
+                    left: '55%',
+                    campo: 'Teléfono de soporte',
+                    nota: 'Este número será visible para los clientes que tengan dudas con su pedido.',
+                    tipo: 'info'
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'sub_horarios_sucursal',
+            ordenVisual: 2,
+            progreso: 100,
+            titulo: 'Horarios de atención',
+            descripcion: 'Configura las horas de apertura y cierre por día de la semana, incluyendo días festivos o cierres temporales.',
+            prerequisitos: ['sub_alta_sucursal'],
+            siguientesPasos: ['sub_zonas_entrega'],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Tabla de horarios',
+                url: 'https://placehold.co/900x480/1e293b/f8fafc?text=Captura%3A+Horarios+de+Atenci%C3%B3n',
+                caption: 'Puedes copiar el mismo horario a varios días con un solo clic.',
+                hotspots: []
+              }
+            ]
+          },
+          {
+            id: 'sub_zonas_entrega',
+            ordenVisual: 3,
+            progreso: 70,
+            titulo: 'Zonas de entrega',
+            descripcion: 'Delimita en el mapa el radio de cobertura para envíos a domicilio y el costo mínimo por zona.',
+            prerequisitos: ['sub_horarios_sucursal'],
+            siguientesPasos: [],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Mapa de cobertura',
+                url: 'https://placehold.co/900x480/0f172a/e2e8f0?text=Captura%3A+Zonas+de+Entrega',
+                caption: 'Dibuja un polígono alrededor de las colonias donde realizas entregas.',
+                hotspots: []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'mod_pedidos',
+        titulo: 'Órdenes y Reservaciones',
+        descripcion: 'Administra en tiempo real las órdenes entrantes y las reservaciones de mesas desde el panel principal.',
+        subfunciones: [
+          {
+            id: 'sub_monitor_ordenes',
+            ordenVisual: 1,
+            progreso: 30,
+            titulo: 'Monitor de órdenes entrantes',
+            descripcion: 'Visualiza los pedidos nuevos ordenados por prioridad y tiempo de espera.',
+            prerequisitos: [],
+            siguientesPasos: ['sub_estados_orden'],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Tablero en tiempo real',
+                url: 'https://placehold.co/900x480/1e293b/f8fafc?text=Captura%3A+Monitor+de+%C3%93rdenes',
+                caption: 'Los pedidos nuevos emiten una alerta sonora hasta que son aceptados.',
+                hotspots: []
+              }
+            ]
+          },
+          {
+            id: 'sub_estados_orden',
+            ordenVisual: 2,
+            progreso: 20,
+            titulo: 'Cambio de estados',
+            descripcion: 'Avanza cada pedido por las etapas de confirmado, en preparación, listo para entrega y completado.',
+            prerequisitos: ['sub_monitor_ordenes'],
+            siguientesPasos: ['sub_reservaciones'],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Flujo de estados',
+                url: 'https://placehold.co/900x480/334155/f1f5f9?text=Captura%3A+Estados+del+Pedido',
+                caption: 'Cada cambio notifica automáticamente al cliente.',
+                hotspots: []
+              }
+            ]
+          },
+          {
+            id: 'sub_reservaciones',
+            ordenVisual: 3,
+            progreso: 15,
+            titulo: 'Gestión de reservaciones',
+            descripcion: 'Acepta, reprograma o cancela reservaciones de mesas según la disponibilidad del restaurante.',
+            prerequisitos: ['sub_estados_orden'],
+            siguientesPasos: ['sub_asignacion_mesas'],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Calendario de reservas',
+                url: 'https://placehold.co/900x480/0f172a/e2e8f0?text=Captura%3A+Calendario+de+Reservaciones',
+                caption: 'Filtra las reservaciones por fecha, turno o número de personas.',
+                hotspots: []
+              }
+            ]
+          },
+          {
+            id: 'sub_asignacion_mesas',
+            ordenVisual: 4,
+            progreso: 10,
+            titulo: 'Asignación de mesas',
+            descripcion: 'Asigna una mesa específica a cada reservación confirmada para evitar sobrecupos.',
+            prerequisitos: ['sub_reservaciones'],
+            siguientesPasos: [],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Mapa de mesas',
+                url: 'https://placehold.co/900x480/1e293b/cbd5e1?text=Captura%3A+Asignaci%C3%B3n+de+Mesas',
+                caption: 'Las mesas ocupadas se muestran en rojo y las disponibles en verde.',
+                hotspots: []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'mod_restaurante',
+        titulo: 'Mi Restaurante',
+        descripcion: 'Configura la identidad visual, logotipo, datos generales, redes sociales y preferencias de tu negocio.',
+        subfunciones: [
+          {
+            id: 'sub_perfil_negocio',
+            ordenVisual: 1,
+            progreso: 100,
+            titulo: 'Perfil del restaurante',
+            descripcion: 'Actualiza el nombre comercial, descripción corta, tipo de cocina y moneda principal.',
+            prerequisitos: [],
+            siguientesPasos: ['sub_logo_colores'],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Datos del perfil',
+                url: 'https://placehold.co/900x480/334155/f8fafc?text=Captura%3A+Perfil+del+Restaurante',
+                caption: 'Esta información aparecerá en la cabecera de tu menú digital.',
+                hotspots: []
+              }
+            ]
+          },
+          {
+            id: 'sub_logo_colores',
+            ordenVisual: 2,
+            progreso: 100,
+            titulo: 'Logotipo y colores',
+            descripcion: 'Sube tu logotipo y elige la paleta de colores que se aplicará a tu página y menús.',
+            prerequisitos: ['sub_perfil_negocio'],
+            siguientesPasos: [],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Identidad visual',
+                url: 'https://placehold.co/900x480/0f172a/f8fafc?text=Captura%3A+Logotipo+y+Colores',
+                caption: 'Usa un logotipo con fondo transparente en formato PNG.',
+                hotspots: []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'mod_website',
+        titulo: 'Website Deluxe',
+        descripcion: 'Configura y copia código de widgets o bloques para tu sitio web, incluyendo promociones, galería y formularios.',
+        subfunciones: [
+          {
+            id: 'sub_promociones_evento',
+            ordenVisual: 1,
+            progreso: 50,
+            titulo: 'Promociones por evento',
+            descripcion: 'Crea banners y bloques de promociones temporales para fechas especiales.',
+            prerequisitos: [],
+            siguientesPasos: ['sub_galeria_web'],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Editor de promociones',
+                url: 'https://placehold.co/900x480/1e293b/f8fafc?text=Captura%3A+Promociones+por+Evento',
+                caption: 'Define la fecha de inicio y fin de cada promoción.',
+                hotspots: []
+              }
+            ]
+          },
+          {
+            id: 'sub_galeria_web',
+            ordenVisual: 2,
+            progreso: 45,
+            titulo: 'Galería de imágenes',
+            descripcion: 'Sube y organiza fotografías de tus platillos e instalaciones para mostrarlas en tu sitio.',
+            prerequisitos: ['sub_promociones_evento'],
+            siguientesPasos: ['sub_formulario_web'],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Administrador de galería',
+                url: 'https://placehold.co/900x480/334155/f1f5f9?text=Captura%3A+Galer%C3%ADa+de+Im%C3%A1genes',
+                caption: 'Las imágenes se optimizan automáticamente para carga rápida.',
+                hotspots: []
+              }
+            ]
+          },
+          {
+            id: 'sub_formulario_web',
+            ordenVisual: 3,
+            progreso: 40,
+            titulo: 'Formulario personalizable',
+            descripcion: 'Configura los campos de contacto o cotización que recibirás desde tu página web.',
+            prerequisitos: ['sub_galeria_web'],
+            siguientesPasos: ['sub_footer_web'],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Constructor de formulario',
+                url: 'https://placehold.co/900x480/0f172a/e2e8f0?text=Captura%3A+Formulario+Personalizable',
+                caption: 'Marca qué campos son obligatorios para enviar el mensaje.',
+                hotspots: []
+              }
+            ]
+          },
+          {
+            id: 'sub_footer_web',
+            ordenVisual: 4,
+            progreso: 30,
+            titulo: 'Configuración de footer',
+            descripcion: 'Edita los enlaces legales, redes sociales y datos de contacto del pie de página.',
+            prerequisitos: ['sub_formulario_web'],
+            siguientesPasos: ['sub_copiar_codigo'],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Vista previa de footer',
+                url: 'https://placehold.co/900x480/1e293b/cbd5e1?text=Captura%3A+Configuraci%C3%B3n+de+Footer',
+                caption: 'Los cambios se reflejan en el código para insertar.',
+                hotspots: []
+              }
+            ]
+          },
+          {
+            id: 'sub_copiar_codigo',
+            ordenVisual: 5,
+            progreso: 20,
+            titulo: 'Copiar código del widget',
+            descripcion: 'Obtén el fragmento HTML generado para pegarlo en tu sitio web externo.',
+            prerequisitos: ['sub_footer_web'],
+            siguientesPasos: [],
+            media: [
+              {
+                tipo: 'imagen',
+                titulo: 'Generador de código',
+                url: 'https://placehold.co/900x480/334155/f8fafc?text=Captura%3A+Copiar+C%C3%B3digo+HTML',
+                caption: 'Haz clic en "Copiar" y pégalo donde quieras mostrar el bloque.',
+                hotspots: []
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // State
+    let activeView = { type: 'welcome', moduleId: null, subId: null };
+    let activeMediaIndex = 0;
+    let activeHotspotIndex = null;
+    let currentDrawerSubId = null;
+
+    // Helpers
+    function findSubfunctionById(subId) {
+      for (const mod of manualData) {
+        const sub = mod.subfunciones.find(s => s.id === subId);
+        if (sub) return { module: mod, sub };
+      }
+      return null;
+    }
+
+    function getModuleProgress(mod) {
+      if (!mod.subfunciones || mod.subfunciones.length === 0) return 0;
+      const sum = mod.subfunciones.reduce((acc, s) => acc + (s.progreso || 0), 0);
+      return Math.round(sum / mod.subfunciones.length);
+    }
+
+    function getProgressStyles(pct) {
+      const isComplete = pct >= 100;
+      return {
+        bar: isComplete ? 'bg-emerald-500' : 'bg-orange-500',
+        pill: isComplete
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : 'bg-orange-50 text-orange-700 border-orange-200'
+      };
+    }
+
+    function renderProgressWidget(pct, subtitle = '') {
+      const styles = getProgressStyles(pct);
+      return `
+        <div class="w-full sm:w-56 shrink-0">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs font-medium text-slate-500 truncate">${subtitle}</span>
+            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full border ${styles.pill}">${pct}%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-300 ${styles.bar}" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectWelcome() {
+      activeView = { type: 'welcome', moduleId: null, subId: null };
+      closeMobileSidebar();
+      renderAll();
+      document.getElementById('mainScroll').scrollTop = 0;
+    }
+
+    function renderWelcome() {
+      const container = document.getElementById('contentContainer');
+      const titleEl = document.getElementById('rightSidebarTitle');
+      const tocList = document.getElementById('tocList');
+
+      titleEl.textContent = 'Subfunciones';
+      tocList.innerHTML = `
+        <li class="text-sm text-slate-500 bg-orange-50/70 border border-orange-100 rounded-xl p-4 leading-relaxed">
+          Selecciona una función en el menú de la izquierda para ver aquí sus subfunciones.
+        </li>
+      `;
+
+      container.innerHTML = `
+        <div class="max-w-3xl mx-auto py-4 sm:py-8">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-semibold mb-4">
+            <span>👋</span> Guía rápida
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+            Bienvenido al Manual de Usuario
+          </h1>
+          <p class="mt-3 text-lg text-slate-600 leading-relaxed">
+            Aquí encontrarás cómo funciona cada módulo del sistema, con imágenes, videos y notas puntuales sobre los campos más importantes.
+          </p>
+
+          <!-- Simple 3-part layout guide -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
+            <div class="bg-white border border-orange-100 rounded-2xl p-5 shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg font-bold mb-3">
+                1
+              </div>
+              <h3 class="text-base font-bold text-slate-900">Panel izquierdo</h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                Están las <strong>funciones principales</strong> y el buscador rápido (<kbd class="px-1 py-0.5 text-[11px] bg-slate-100 border border-slate-200 rounded">Ctrl K</kbd>).
+              </p>
+            </div>
+
+            <div class="bg-white border border-orange-100 rounded-2xl p-5 shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg font-bold mb-3">
+                2
+              </div>
+              <h3 class="text-base font-bold text-slate-900">Panel central</h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                Muestra la descripción y las <strong>imágenes o videos</strong>. Haz clic en los <strong>pines numerados</strong> para ver notas.
+              </p>
+            </div>
+
+            <div class="bg-white border border-orange-100 rounded-2xl p-5 shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg font-bold mb-3">
+                3
+              </div>
+              <h3 class="text-base font-bold text-slate-900">Panel derecho</h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                Lista todas las <strong>subfunciones</strong> del módulo que tengas abierto para saltar rápido entre ellas.
+              </p>
+            </div>
+          </div>
+
+          <!-- Start CTA -->
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <button 
+              onclick="selectModule('${manualData[0].id}')"
+              class="px-5 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm shadow-sm transition"
+            >
+              Explorar ${manualData[0].titulo} →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRightSubfunctions(mod, activeSubId = null) {
+      const titleEl = document.getElementById('rightSidebarTitle');
+      const tocList = document.getElementById('tocList');
+      titleEl.textContent = `Subfunciones de ${mod.titulo.replace('Módulo de ', '')}`;
+
+      const sorted = [...mod.subfunciones].sort((a, b) => a.ordenVisual - b.ordenVisual);
+      tocList.innerHTML = sorted.map(sub => {
+        const isActive = sub.id === activeSubId;
+        const pct = sub.progreso || 0;
+        const styles = getProgressStyles(pct);
+        return `
+          <li>
+            <button
+              onclick="selectSubfunction('${mod.id}', '${sub.id}')"
+              class="w-full text-left px-3.5 py-2.5 rounded-xl text-[15px] leading-snug flex flex-col gap-2 transition ${
+                isActive
+                  ? 'bg-orange-100 text-orange-900 font-semibold border-l-4 border-orange-500 shadow-xs'
+                  : 'text-slate-700 hover:bg-orange-50 hover:text-slate-900 border-l-4 border-transparent font-medium'
+              }"
+            >
+              <div class="flex items-start gap-3">
+                <span class="w-6 h-6 mt-0.5 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
+                  isActive ? 'bg-orange-500 text-white' : 'bg-slate-200 text-slate-700'
+                }">
+                  ${sub.ordenVisual}
+                </span>
+                <span class="break-words">${sub.titulo}</span>
+              </div>
+              <div class="flex items-center gap-2 pl-9">
+                <div class="flex-1 h-1.5 rounded-full overflow-hidden ${isActive ? 'bg-orange-200/70' : 'bg-slate-100'}">
+                  <div class="h-full rounded-full ${styles.bar}" style="width: ${pct}%"></div>
+                </div>
+                <span class="text-[11px] font-bold shrink-0 ${pct >= 100 ? 'text-emerald-700' : 'text-orange-700'}">${pct}%</span>
+              </div>
+            </button>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('sidebarNav');
+      nav.innerHTML = manualData.map(mod => {
+        const isModActive = activeView.moduleId === mod.id;
+        const pct = getModuleProgress(mod);
+        const styles = getProgressStyles(pct);
+
+        return `
+          <button
+            onclick="selectModule('${mod.id}')"
+            class="w-full flex flex-col gap-2 px-3.5 py-3 rounded-xl text-[15px] leading-snug transition text-left ${
+              isModActive
+                ? 'bg-orange-500 text-white font-semibold shadow-sm'
+                : 'text-slate-800 hover:bg-orange-50 font-medium'
+            }"
+          >
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span class="break-words">${mod.titulo}</span>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0 ${
+                isModActive ? 'bg-white/25 text-white' : 'bg-orange-100 text-orange-700'
+              }">
+                ${mod.subfunciones.length}
+              </span>
+            </div>
+            <div class="flex items-center gap-2 w-full">
+              <div class="flex-1 h-1.5 rounded-full overflow-hidden ${isModActive ? 'bg-white/25' : 'bg-slate-100'}">
+                <div class="h-full rounded-full ${isModActive ? 'bg-white' : styles.bar}" style="width: ${pct}%"></div>
+              </div>
+              <span class="text-[11px] font-bold shrink-0 ${isModActive ? 'text-white' : (pct >= 100 ? 'text-emerald-700' : 'text-orange-700')}">${pct}%</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectModule(modId) {
+      activeView = { type: 'module', moduleId: modId, subId: null };
+      closeMobileSidebar();
+      renderAll();
+      document.getElementById('mainScroll').scrollTop = 0;
+    }
+
+    function selectSubfunction(modId, subId) {
+      activeView = { type: 'subfunction', moduleId: modId, subId };
+      activeMediaIndex = 0;
+      activeHotspotIndex = null;
+      closeMobileSidebar();
+      renderAll();
+      document.getElementById('mainScroll').scrollTop = 0;
+    }
+
+    function renderModuleOverview(mod) {
+      const container = document.getElementById('contentContainer');
+      const avgPct = getModuleProgress(mod);
+
+      container.innerHTML = `
+        <div class="mb-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div class="min-w-0">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-semibold mb-3">
+              Vista general de la función
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">${mod.titulo}</h1>
+            <p class="mt-3 text-lg text-slate-600 leading-relaxed max-w-2xl">${mod.descripcion}</p>
+          </div>
+          <div class="sm:mt-9">
+            ${renderProgressWidget(avgPct, `Promedio de ${mod.subfunciones.length} ${mod.subfunciones.length === 1 ? 'subfunción' : 'subfunciones'}`)}
+          </div>
+        </div>
+
+        <!-- Representative Module Image -->
+        <div class="bg-white border border-orange-100 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
+            <img 
+              src="https://placehold.co/960x500/0f172a/f8fafc?text=Vista+Principal%3A+${encodeURIComponent(mod.titulo)}" 
+              alt="Imagen principal de ${mod.titulo}" 
+              class="w-full h-auto block"
+            />
+          </div>
+          <p class="text-sm text-slate-500 mt-3 text-center">
+            Pantalla principal del ${mod.titulo}.
+          </p>
+        </div>
+      `;
+
+      // Update Right Sidebar with module's subfunctions
+      renderRightSubfunctions(mod, null);
+    }
+
+    function renderSubfunction(mod, sub) {
+      const container = document.getElementById('contentContainer');
+      const currentMedia = sub.media[activeMediaIndex] || sub.media[0];
+
+      // Media Gallery HTML
+      const mediaHtml = `
+        <section id="sec-multimedia" class="mb-8 bg-white border border-orange-100 rounded-2xl overflow-hidden shadow-sm">
+          <!-- Gallery Header & Tabs -->
+          <div class="px-4 py-3 border-b border-orange-100 bg-orange-50/40 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+              <span>📸</span> Recursos visuales (${sub.media.length})
+            </h2>
+            <div class="flex flex-wrap gap-1.5">
+              ${sub.media.map((m, i) => `
+                <button 
+                  onclick="setMediaIndex(${i})"
+                  class="px-2.5 py-1 rounded-lg text-xs font-medium transition flex items-center gap-1.5 ${i === activeMediaIndex ? 'bg-orange-500 text-white shadow-sm' : 'bg-white border border-orange-200 text-slate-600 hover:bg-orange-50'}"
+                >
+                  <span>${m.tipo === 'video' ? '🎬' : '🖼️'}</span>
+                  <span>${m.tipo === 'video' ? 'Video' : `Img ${i + 1}`}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Active Media Display -->
+          <div class="p-4">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-sm font-semibold text-slate-900">${currentMedia.titulo}</span>
+              ${currentMedia.hotspots && currentMedia.hotspots.length > 0 ? `
+                <span class="text-[11px] font-medium text-orange-700 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-full">
+                  Haz clic en los pines numerados
+                </span>
+              ` : ''}
+            </div>
+
+            ${currentMedia.tipo === 'imagen' ? `
+              <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
+                <img src="${currentMedia.url}" alt="${currentMedia.titulo}" class="w-full h-auto block" />
+                ${(currentMedia.hotspots || []).map((hs, idx) => `
+                  <button
+                    onclick="toggleHotspot(${idx})"
+                    style="top: ${hs.top}; left: ${hs.left};"
+                    class="absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full font-bold text-xs flex items-center justify-center border-2 border-white shadow-lg transition transform hover:scale-110 ${hs.tipo === 'alerta' ? 'bg-orange-500 text-white hotspot-pulse' : 'bg-slate-900 text-white'}"
+                    title="${hs.campo}"
+                  >
+                    ${hs.numero}
+                  </button>
+                `).join('')}
+              </div>
+
+              ${activeHotspotIndex !== null && currentMedia.hotspots[activeHotspotIndex] ? `
+                <div class="mt-3 p-3.5 rounded-xl border ${currentMedia.hotspots[activeHotspotIndex].tipo === 'alerta' ? 'bg-orange-50 border-orange-200' : 'bg-slate-50 border-slate-200'} flex items-start justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="px-1.5 py-0.5 text-[10px] font-bold rounded ${currentMedia.hotspots[activeHotspotIndex].tipo === 'alerta' ? 'bg-orange-500 text-white' : 'bg-slate-900 text-white'}">
+                        Pin #${currentMedia.hotspots[activeHotspotIndex].numero}
+                      </span>
+                      <span class="text-sm font-bold text-slate-900">Campo: ${currentMedia.hotspots[activeHotspotIndex].campo}</span>
+                    </div>
+                    <p class="text-sm text-slate-700 mt-1">${currentMedia.hotspots[activeHotspotIndex].nota}</p>
+                    ${currentMedia.hotspots[activeHotspotIndex].relacionId ? `
+                      <button onclick="openQuickDrawer('${currentMedia.hotspots[activeHotspotIndex].relacionId}')" class="mt-2 text-xs font-semibold text-orange-600 hover:underline">
+                        Abrir guía rápida relacionada →
+                      </button>
+                    ` : ''}
+                  </div>
+                  <button onclick="toggleHotspot(null)" class="text-slate-400 hover:text-slate-600 text-sm">✕</button>
+                </div>
+              ` : ''}
+            ` : `
+              <div class="rounded-xl bg-slate-900 aspect-video flex flex-col items-center justify-center text-white p-6 text-center relative overflow-hidden">
+                <div class="w-16 h-16 rounded-full bg-orange-500 hover:bg-orange-400 flex items-center justify-center shadow-xl cursor-pointer transition mb-3">
+                  <svg class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+                <p class="font-semibold text-base">${currentMedia.titulo}</p>
+                <span class="text-xs text-slate-400 mt-1">Reproductor de video simulado • Duración: ${currentMedia.duracion || '1:30 min'}</span>
+              </div>
+            `}
+            <p class="text-xs text-slate-500 mt-2.5">${currentMedia.caption}</p>
+          </div>
+        </section>
+      `;
+
+      // Next Step Footer
+      const nextSub = sub.siguientesPasos.length > 0 ? findSubfunctionById(sub.siguientesPasos[0]) : null;
+
+      container.innerHTML = `
+        <!-- Breadcrumbs -->
+        <div class="flex items-center gap-2 text-xs text-slate-500 mb-3">
+          <button onclick="selectModule('${mod.id}')" class="hover:text-orange-600 font-medium">${mod.titulo}</button>
+          <span>/</span>
+          <span class="text-slate-900 font-medium">Paso ${sub.ordenVisual}</span>
+        </div>
+
+        <!-- Title & Description (Mandatory) -->
+        <header class="mb-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div class="min-w-0">
+            <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">${sub.titulo}</h1>
+            <p class="mt-3 text-lg text-slate-600 leading-relaxed">${sub.descripcion}</p>
+          </div>
+          <div class="sm:mt-2">
+            ${renderProgressWidget(sub.progreso || 0, 'Progreso')}
+          </div>
+        </header>
+
+        ${mediaHtml}
+
+        <!-- Bottom Flow Navigation -->
+        <div class="pt-6 border-t border-orange-100 flex flex-col sm:flex-row justify-between gap-3">
+          <button onclick="selectModule('${mod.id}')" class="px-4 py-2.5 rounded-xl border border-orange-200 bg-white hover:bg-orange-50 text-sm font-medium text-slate-700 transition text-left">
+            ← Volver al flujo de ${mod.titulo}
+          </button>
+          ${nextSub ? `
+            <button onclick="selectSubfunction('${nextSub.module.id}', '${nextSub.sub.id}')" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium shadow-sm transition text-right">
+              Siguiente paso: ${nextSub.sub.titulo} →
+            </button>
+          ` : ''}
+        </div>
+      `;
+
+      // Update Right Sidebar with module's subfunctions (highlighting current)
+      renderRightSubfunctions(mod, sub.id);
+    }
+
+    function setMediaIndex(idx) {
+      activeMediaIndex = idx;
+      activeHotspotIndex = null;
+      renderAll();
+    }
+
+    function toggleHotspot(idx) {
+      activeHotspotIndex = activeHotspotIndex === idx ? null : idx;
+      renderAll();
+    }
+
+    // Slide-over Drawer Logic
+    function openQuickDrawer(subId) {
+      const target = findSubfunctionById(subId);
+      if (!target) return;
+      currentDrawerSubId = subId;
+
+      document.getElementById('drawerModuleBadge').textContent = target.module.titulo;
+      document.getElementById('drawerBody').innerHTML = `
+        <div>
+          <h3 class="text-2xl font-bold text-slate-900">${target.sub.titulo}</h3>
+          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${target.sub.descripcion}</p>
+        </div>
+        ${target.sub.media[0] && target.sub.media[0].tipo === 'imagen' ? `
+          <div class="rounded-xl overflow-hidden border border-slate-200">
+            <img src="${target.sub.media[0].url}" class="w-full h-auto block" alt="${target.sub.media[0].titulo}">
+          </div>
+          <p class="text-xs text-slate-500">${target.sub.media[0].caption}</p>
+        ` : ''}
+      `;
+
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('quickDrawer').classList.remove('translate-x-full');
+    }
+
+    function closeQuickDrawer() {
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+      document.getElementById('quickDrawer').classList.add('translate-x-full');
+    }
+
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeQuickDrawer);
+    document.getElementById('drawerBackdrop').addEventListener('click', closeQuickDrawer);
+    document.getElementById('drawerGoFullBtn').addEventListener('click', () => {
+      if (!currentDrawerSubId) return;
+      const target = findSubfunctionById(currentDrawerSubId);
+      closeQuickDrawer();
+      if (target) selectSubfunction(target.module.id, target.sub.id);
+    });
+
+    // Search Logic
+    const searchInput = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchResults');
+
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      if (!q) {
+        searchResults.classList.add('hidden');
+        return;
+      }
+
+      const matches = [];
+      manualData.forEach(mod => {
+        mod.subfunciones.forEach(sub => {
+          const inText = sub.titulo.toLowerCase().includes(q) || sub.descripcion.toLowerCase().includes(q);
+          const inHotspots = (sub.media || []).some(m => (m.hotspots || []).some(h => h.campo.toLowerCase().includes(q) || h.nota.toLowerCase().includes(q)));
+          if (inText || inHotspots) {
+            matches.push({ mod, sub, reason: inHotspots && !inText ? 'Coincidencia en nota de pin' : mod.titulo });
+          }
+        });
+      });
+
+      searchResults.classList.remove('hidden');
+      if (matches.length === 0) {
+        searchResults.innerHTML = `<div class="p-4 text-sm text-slate-500 text-center">No se encontraron resultados para "${q}"</div>`;
+      } else {
+        searchResults.innerHTML = matches.map(m => `
+          <button onclick="selectSubfunction('${m.mod.id}', '${m.sub.id}'); document.getElementById('searchResults').classList.add('hidden'); document.getElementById('searchInput').value='';" class="w-full text-left px-4 py-3 hover:bg-indigo-50 border-b border-slate-100 last:border-0 transition">
+            <div class="text-sm font-semibold text-slate-900">${m.sub.titulo}</div>
+            <div class="text-xs text-slate-500">${m.reason}</div>
+          </button>
+        `).join('');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+
+    // Mobile Sidebar
+    const sidebar = document.getElementById('sidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      sidebar.classList.remove('-translate-x-full');
+      sidebarBackdrop.classList.remove('hidden');
+    });
+    function closeMobileSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      sidebarBackdrop.classList.add('hidden');
+    }
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+    sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+    function renderAll() {
+      renderSidebar();
+      if (activeView.type === 'welcome') {
+        renderWelcome();
+      } else if (activeView.type === 'module') {
+        const mod = manualData.find(m => m.id === activeView.moduleId);
+        if (mod) renderModuleOverview(mod);
+      } else {
+        const found = findSubfunctionById(activeView.subId);
+        if (found) renderSubfunction(found.module, found.sub);
+      }
+    }
+
+    // Initialize
+    renderAll();
+  </script>
+</body>
+</html>
