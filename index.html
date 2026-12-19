@@ -108,26 +108,6 @@
     </aside>
   </div>
 
-  <!-- SLIDE-OVER DRAWER (For inspecting linked subfunctions without losing current place) -->
-  <div id="drawerBackdrop" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-50 transition-opacity"></div>
-  <div id="quickDrawer" class="fixed inset-y-0 right-0 w-full max-w-lg bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-250 ease-in-out flex flex-col">
-    <div class="px-5 py-4 border-b border-orange-100 flex items-center justify-between bg-orange-50/50">
-      <div class="flex items-center gap-2">
-        <span class="px-2 py-0.5 text-[11px] font-semibold bg-orange-100 text-orange-700 rounded-full">Vista rápida</span>
-        <span id="drawerModuleBadge" class="text-xs text-slate-500"></span>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="drawerGoFullBtn" class="text-xs font-semibold text-orange-600 hover:text-orange-700 px-2.5 py-1 rounded-lg hover:bg-orange-100/70 transition">
-          Abrir completo ↗
-        </button>
-        <button id="closeDrawerBtn" class="p-1.5 rounded-lg text-slate-500 hover:bg-orange-100/70 transition" aria-label="Cerrar panel">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-    </div>
-    <div id="drawerBody" class="flex-1 overflow-y-auto p-6 space-y-5"></div>
-  </div>
-
   <script>
     /**
      * DATA MODEL
@@ -891,7 +871,6 @@
     let activeView = { type: 'welcome', moduleId: null, subId: null };
     let activeMediaIndex = 0;
     let activeHotspotIndex = null;
-    let currentDrawerSubId = null;
 
     // Helpers
     function findSubfunctionById(subId) {
@@ -1199,11 +1178,6 @@
                       <span class="text-sm font-bold text-slate-900">Campo: ${currentMedia.hotspots[activeHotspotIndex].campo}</span>
                     </div>
                     <p class="text-sm text-slate-700 mt-1">${currentMedia.hotspots[activeHotspotIndex].nota}</p>
-                    ${currentMedia.hotspots[activeHotspotIndex].relacionId ? `
-                      <button onclick="openQuickDrawer('${currentMedia.hotspots[activeHotspotIndex].relacionId}')" class="mt-2 text-xs font-semibold text-orange-600 hover:underline">
-                        Abrir guía rápida relacionada →
-                      </button>
-                    ` : ''}
                   </div>
                   <button onclick="toggleHotspot(null)" class="text-slate-400 hover:text-slate-600 text-sm">✕</button>
                 </div>
@@ -1273,44 +1247,6 @@
       activeHotspotIndex = activeHotspotIndex === idx ? null : idx;
       renderAll();
     }
-
-    // Slide-over Drawer Logic
-    function openQuickDrawer(subId) {
-      const target = findSubfunctionById(subId);
-      if (!target) return;
-      currentDrawerSubId = subId;
-
-      document.getElementById('drawerModuleBadge').textContent = target.module.titulo;
-      document.getElementById('drawerBody').innerHTML = `
-        <div>
-          <h3 class="text-2xl font-bold text-slate-900">${target.sub.titulo}</h3>
-          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${target.sub.descripcion}</p>
-        </div>
-        ${target.sub.media[0] && target.sub.media[0].tipo === 'imagen' ? `
-          <div class="rounded-xl overflow-hidden border border-slate-200">
-            <img src="${target.sub.media[0].url}" class="w-full h-auto block" alt="${target.sub.media[0].titulo}">
-          </div>
-          <p class="text-xs text-slate-500">${target.sub.media[0].caption}</p>
-        ` : ''}
-      `;
-
-      document.getElementById('drawerBackdrop').classList.remove('hidden');
-      document.getElementById('quickDrawer').classList.remove('translate-x-full');
-    }
-
-    function closeQuickDrawer() {
-      document.getElementById('drawerBackdrop').classList.add('hidden');
-      document.getElementById('quickDrawer').classList.add('translate-x-full');
-    }
-
-    document.getElementById('closeDrawerBtn').addEventListener('click', closeQuickDrawer);
-    document.getElementById('drawerBackdrop').addEventListener('click', closeQuickDrawer);
-    document.getElementById('drawerGoFullBtn').addEventListener('click', () => {
-      if (!currentDrawerSubId) return;
-      const target = findSubfunctionById(currentDrawerSubId);
-      closeQuickDrawer();
-      if (target) selectSubfunction(target.module.id, target.sub.id);
-    });
 
     // Search Logic
     const searchInput = document.getElementById('searchInput');
